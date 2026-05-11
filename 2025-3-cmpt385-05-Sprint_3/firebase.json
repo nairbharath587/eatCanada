@@ -1,0 +1,28 @@
+{
+    "firestore": {
+        "rules": "firestore.rules"
+    },
+    "flutter": {
+        "platforms": {
+            "android": {
+                "default": {
+                    "projectId": "eatcanada-b72a6",
+                    "appId": "1:348885774353:android:b5f36738a82bd4759841b0",
+                    "fileOutput": "android/app/google-services.json"
+                }
+            },
+            "dart": {
+                "lib/firebase_options.dart": {
+                    "projectId": "eatcanada-b72a6",
+                    "configurations": {
+                        "android": "1:348885774353:android:b5f36738a82bd4759841b0",
+                        "ios": "1:348885774353:ios:709538ca39446cf19841b0",
+                        "macos": "1:348885774353:ios:709538ca39446cf19841b0",
+                        "web": "1:348885774353:web:7ffc4ff706a886d59841b0",
+                        "windows": "1:348885774353:web:60d92adf31b3b2c29841b0"
+                    }
+                }
+            }
+        }
+    }
+}

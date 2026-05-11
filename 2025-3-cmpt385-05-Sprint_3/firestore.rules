@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper Functions ---
+
+    // Check if the user is authenticated
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Get the user's document data
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Check if the user has the 'admin' role
+    function isAdmin() {
+      return isSignedIn() && getUserData().role == 'admin';
+    }
+
+    // Check if the user is the owner of the document (matching userId)
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // --- Collection Rules ---
+
+    // Users Collection
+    // - Read: Owner or Admin
+    // - Write: Admin (to manage roles/linking)
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Clients Collection
+    // - Read: Admin or the User linked to this Client (via CLIENT_NUMBER)
+    // - Write: Admin (status updates, etc.)
+    match /clients/{clientId} {
+      allow read: if isAdmin() || (isSignedIn() && getUserData().CLIENT_NUMBER == clientId);
+      allow write: if isAdmin();
+    }
+
+    // Schedules Collection
+    // - Read: Authenticated users (Clients need to read schedules)
+    // - Write: Admin
+    match /schedules/{scheduleId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Notifications Collection
+    // - Read: Owner (userId matches auth.uid)
+    // - Create: Admin (System/AppScript usually)
+    // - Update/Delete: Owner (Mark as read, delete)
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      // Allow admins to create notifications for users
+      allow create: if isAdmin(); 
+      allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // QR Codes Collection
+    // - Read/Write: Admin only
+    match /qrcodes/{qrId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
